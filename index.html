@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ritnow</title>
+
+  <!-- 🚫 Disable Browser Cache -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- SEO -->
+  <meta name="description" content="ritnow - Quick-commerce and mini home marts">
+  <meta name="keywords" content="Ritnow is a quick-commerce startup focused on Tier-2 and Tier-3 cities, delivering everything in just 19 minutes.">
+  <meta name="author" content="Jacob ">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- Manifest & PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ritnow" />
+  <link rel="apple-touch-icon" href="HM/logo.png" />
+
+  <!-- ✅ Remove wrong preloads (kept essential links only) -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      text-align: center;
+      background-color: rgb(255, 255, 255);
+    }
+    #location {
+      padding: 30px;
+    }
+    #location p {
+      font-size: 20px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      color: rgb(0, 0, 0);
+    }
+    #location button {
+      padding: 12px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      background: rgb(0, 217, 255);
+      color: rgb(0, 0, 0);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #installBtn {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: rgb(0, 145, 255);
+      color: rgb(239, 239, 245);
+      cursor: pointer;
+      display: none;
+    }
+    #iosPrompt {
+      display: none;
+      padding: 10px;
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+      border-radius: 8px;
+      width: 90%;
+      margin: 15px auto;
+      font-size: 14px;
+    }
+    .terms {
+      bottom: 20px;
+      position: fixed;
+      width: 100%;
+      text-align: center;
+      color: black;
+    }
+    .terms small {
+      display: block;
+      margin: 0;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+<section id="location">
+  <p>Serving Areas</p>
+  <button onclick="setArea('College', 19)">College</button>
+  <button onclick="setArea('Samayapuram', 29)">Samayapuram</button>
+  <button onclick="setArea('Irungular', 32)">Irungalur</button>
+  <button onclick="setArea('Palur', 32)">Palur</button>
+  <br>
+</section>  
+<!-- Install buttons -->
+<button id="installBtn">📲 Install App</button>
+<div id="iosPrompt">
+  📱 To install this app, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>
+</div>
+<div class="terms">
+  <small>By continuing, you agree to our</small>
+  <small>
+    <a href="terms.html" style="color:blue;">Terms of Use</a> & 
+    <a href="privacy.html" style="color:blue;">Privacy Policy</a>
+  </small>
+</div>
+
+<script>
+const installBtn = document.getElementById("installBtn");
+const iosPrompt = document.getElementById("iosPrompt");
+let deferredPrompt;
+
+// ✅ Detect if app is opened in standalone mode
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+  history.replaceState(null, "", "index.html");
+  console.log("✅ PWA opened — showing location page");
+}
+
+// ✅ Register service worker (no caching logic)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then(reg => {
+      console.log("✅ Service Worker registered (no cache)");
+      // Keep reg.update() only for dev refreshes
+      reg.update();
+    })
+    .catch(err => console.error("❌ SW failed:", err));
+}
+
+// ✅ Handle PWA install prompt
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredPrompt = event;
+  installBtn.style.display = "inline-block";
+  console.log("✅ beforeinstallprompt fired");
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const choice = await deferredPrompt.userChoice;
+  console.log("User choice:", choice.outcome);
+  deferredPrompt = null;
+  installBtn.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  console.log("✅ App installed!");
+  installBtn.style.display = "none";
+});
+
+// ✅ iOS Install Banner
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isInStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if (isIos && !isInStandalone) {
+  iosPrompt.style.display = "block";
+}
+
+// ✅ Store area selection
+function setArea(area, time) {
+  localStorage.setItem("selectedArea", area);
+  localStorage.setItem("deliveryTime", time);
+  window.location.href = "indexx.html";
+}
+</script>
+
+</body>
+</html>

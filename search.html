@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet"/>
+<title>Ritnow</title>
+<style>
+  body{
+    margin: 0;
+  }
+input[type="text"] {
+  width:80%;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  font-size: 15px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 2px;
+  z-index: 999;
+}
+
+input[type="text"]:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0,123,255,0.4);
+}
+
+   .homepage_products {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-evenly;
+      margin: 0px;
+      padding:0px;
+      gap:2px;
+    }
+    .homepage_products p {
+      border-radius: 6px;
+      width: 110px;
+      height: 260px;
+      hyphens: auto;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      font-size: 16px;
+      overflow: hidden;
+      margin: 0px;
+      padding:0px;
+      position: relative; 
+    }
+
+    .homepage_products img {
+      width: 90%;
+      height: 100px;
+      border-radius: 6px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid rgba(128, 128, 128, 0.347);
+    }
+
+    .station_cart {
+      padding: 5px;
+      border-radius: 4px;
+      position: absolute;   
+      bottom:140px;          
+      right: 5px;   
+      background-color: green;  
+    }
+
+    .station_cart button {
+      margin: 0;
+      cursor: pointer;
+      border: none;
+      border-radius: 3px;
+      padding: 2px 4px;
+      background-color: green;
+      color: white;
+    }
+    .station_cart span{
+      color: white;
+    }
+
+  .home_menubottons {
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 8px;
+    margin: 10px;
+    background-color: white;
+  }
+
+  .home_menubottons a {
+    margin: 0;
+    padding: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  #productDetail {
+    display:none;
+    position: fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background: #fff;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    max-height: 90%;
+    overflow-y: auto;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.3);
+    z-index: 9999;
+    transition: transform 0.3s ease-in-out;
+    transform: translateY(100%);
+  }
+
+  #productDetail.show {
+    display: block;
+    transform: translateY(0);
+  }
+
+  .closeBtn {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 24px;
+    cursor: pointer;
+    border: 1px solid black;
+    border-radius: 50%;
+    padding: 0px 10px;
+    background-color: #000;
+    color: white;
+  }
+
+  .product_show {
+    margin: 10px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .product_detail {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    border-bottom: 1px solid #eee;
+  }
+
+  .product_detail img {
+    width: 100%;
+    max-width: 250px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+    scroll-snap-align: center;
+  }
+
+  /* ---------------------- BOTTOM MENU ---------------------- */
+#bottommenu {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  border-top: 2px solid blue; /* Updated UI */
+  z-index: 999;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1); /* Updated UI */
+}
+
+#bottommenu a {
+  padding: 10px;
+  text-align: center;
+  flex: 1;
+  text-decoration: none;
+  color: #333;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.bottom-item i {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
+.bottom-item small {
+  display: block;
+  font-size: 12px;
+  margin-top: -6px;
+}
+</style>
+</head>
+<body>
+<br>
+<input type="text" id="searchBox" placeholder="🔍 Search for vegetables, stationery, groceries..." />
+<br><br>
+
+<div id="productContainer" class="homepage_products"></div>
+
+<div id="productDetail"></div>
+
+<br><br><br><br>
+<!-- Bottom Menu -->
+<div id="bottommenu">
+  <a href="indexx.html" class="bottom-item"><i class="ri-home-4-fill"></i><small>Home</small></a>
+  <a href="menu.html" class="bottom-item"><i class="ri-function-ai-line"></i><small>Menu</small></a>
+  <a href="mart.html" class="bottom-item"><i class="ri-home-smile-line"></i><small>Mart</small></a>
+  <a href="cart.html" class="bottom-item"><i class="ri-shopping-cart-2-fill"></i><small>Cart</small></a>
+</div>
+<script src="added.js"></script>
+<script src="data/data.js"></script>
+
+<script>
+    // ✅ Display delivery info safely
+    const deliveryInfo = document.getElementById("delivery-info");
+    if (deliveryInfo) {
+      deliveryInfo.innerHTML = `in ${deliveryTime} mins <br>To ${selectedArea}`;
+    }
+
+    // ✅ Combine all product arrays
+    const ALL_PRODUCTS = [...SN, ...GR, ...VG, ...BU, ...ST, ...CL, ...FR];
+
+    // ✅ Function to render all products (with optional search)
+    function renderAllProducts(searchTerm = "") {
+      const container = document.getElementById("productContainer");
+      const term = searchTerm.toLowerCase();
+
+      const matched = [];
+      const others = [];
+
+      ALL_PRODUCTS.forEach(p => {
+        if (p.name.toLowerCase().includes(term)) matched.push(p);
+        else others.push(p);
+      });
+
+      const productsToShow = [...matched, ...others];
+      container.innerHTML = productsToShow.map(p => `
+        <p onclick="openProduct('${p.id}')" data-id="${p.id}" data-name="${p.name}" data-price="${p.price}">
+          <img src="${p.images[0]}" alt="${p.name}" style="${p.bw ? 'filter: grayscale(100%);' : ''}">
+          <small class="station_cart">
+            <button type="button" onclick="event.stopPropagation(); updateCart(this, -1)">-</button>
+            <span>00</span>
+            <button type="button" onclick="event.stopPropagation(); updateCart(this, 1)">+</button>
+          </small><br>
+          <small style="font-size: xx-small;font-weight: bolder;">${p.quantity}</small><br>
+          <small class="product-namecut">${p.name}</small><br>
+          <small style="font-size: xx-small;font-weight: bolder;">${p.rating}</small><br>
+          <small style="font-size: xx-small;font-weight: bolder;">${p.delivery}</small><br>
+          <small style="font-weight: bolder;">₹${p.price} <small><s style="color:gray">MRP ₹${p.mrp}</s></small><span style="color: rgb(9, 105, 231);"> ${p.percent}</span></small>
+        </p>
+      `).join("");
+
+      truncateNames();
+      restoreCartCounts();
+    }
+
+    // ✅ Truncate long names
+    function truncateNames() {
+      document.querySelectorAll(".product-namecut").forEach(el => {
+        const text = el.textContent.trim();
+        if (text.length > 30) el.textContent = text.substring(0, 30) + "...";
+      });
+    }
+
+    // ✅ Search Handler
+    document.getElementById("searchBox").addEventListener("input", e => {
+      renderAllProducts(e.target.value);
+    });
+
+    // ✅ Open product popup
+    function openProduct(id) {
+      const product = ALL_PRODUCTS.find(p => p.id === id);
+      if (product) {
+        const modal = document.getElementById("productDetail");
+        modal.innerHTML = `
+          <span class="closeBtn" onclick="closeDetail()">&times;</span>
+          <div class="product_show">
+            <div class="product_detail">${product.images.map(img => `<img src="${img}" alt="${product.name}">`).join("")}</div>
+            <small>${product.quantity}</small><br>
+            <b>${product.name}</b><br>
+            <small>${product.rating}</small><br>
+            <small>${product.delivery}</small><br>
+            <small style="font-weight:bolder;">₹${product.price} <small><s style="color:gray;">MRP ₹${product.mrp}</s></small><span style="color:rgb(9,105,231);"> ${product.percent}</span></small><br>
+            <small><b>Health Benefits:</b> ${product.nutritionalinfo || "—"}</small><br>
+            <small><b>Key Info:</b> ${product.keyinfo}</small><br>
+            <small><b>Highlights:</b> ${product.highlights}</small><br>
+            <small><b>Disclaimer:</b> ${product.dis}</small>
+          </div>
+        `;
+        modal.classList.add("show");
+        history.pushState({ modalOpen: true }, "");
+      }
+    }
+
+    // ✅ Close popup
+    function closeDetail() {
+      const modal = document.getElementById("productDetail");
+      modal.classList.remove("show");
+      if (history.state && history.state.modalOpen) history.back();
+    }
+
+    window.addEventListener("popstate", () => {
+      document.getElementById("productDetail").classList.remove("show");
+    });
+
+    // ✅ Cart Logic
+    let cart = JSON.parse(localStorage.getItem("cart")) || {};
+
+    function updateCart(button, change) {
+      const qtySpan = button.parentElement.querySelector("span");
+      let qty = Number(qtySpan.textContent) || 0;
+      qty = Math.max(0, qty + change);
+      qtySpan.textContent = qty.toString().padStart(2, "0");
+
+      const productElem = button.closest("p");
+      const id = productElem.dataset.id;
+      const name = productElem.dataset.name;
+      const price = Number(productElem.dataset.price);
+
+      if (qty === 0) delete cart[id];
+      else cart[id] = { id, name, price, quantity: qty };
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    // ✅ Restore quantities from localStorage
+    function restoreCartCounts() {
+      for (const id in cart) {
+        const item = cart[id];
+        const el = document.querySelector(`p[data-id="${id}"] span`);
+        if (el) el.textContent = item.quantity.toString().padStart(2, "0");
+      }
+    }
+
+    // ✅ Initial render
+    document.addEventListener("DOMContentLoaded", () => renderAllProducts());
+</script>
+</body>
+</html>

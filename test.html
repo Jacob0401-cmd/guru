@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart Checkout</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f5f5f5; margin:0; padding:0; }
+  section { max-width: 600px; margin: 20px auto; padding: 14px; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px #ddd inset; }
+  #cart_items, #cart_billing { display: none; }
+  h3 { margin-bottom: 10px; }
+  .cart-row { 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    margin-bottom: 8px; 
+    gap: 6px;
+  }
+  .cart-row small { flex: 1; text-align:left; }
+  .remove-btn { 
+    background:#ff4d4d; 
+    color:#fff; 
+    border:none; 
+    border-radius:4px; 
+    width:70px;
+    padding:2px 6px; 
+    cursor:pointer;
+    margin-left: auto; /* ensures button stays to the right */
+  }
+  .muted { font-size: 13px; color: #555; }
+  .bill-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+  .bill-row strong { font-size:14px; }
+  input, button { width: 100%; padding: 10px; margin: 6px 0; box-sizing: border-box; }
+  button[type="submit"] { background: #25D366; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<section id="cart_items">
+  <h3>Your Cart</h3>
+  <div id="cart_list"></div>
+</section>
+
+<section id="cart_billing">
+  <h3>Billing Summary</h3>
+  <div id="billing_summary"></div>
+</section>
+
+<section id="address_section">
+  <h3>Delivery Details</h3>
+  <form id="cartForm">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="tel" id="mobile" placeholder="Mobile Number" required>
+    <input type="text" id="address1" placeholder="Address Line 1" required>
+    <input type="text" id="address2" placeholder="Address Line 2">
+    <input type="text" id="area" placeholder="Area / Locality" required>
+    <button type="submit">Buy Now on WhatsApp</button>
+  </form>
+</section>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || {};
+const cartItemsSec = document.getElementById("cart_items");
+const cartBillingSec = document.getElementById("cart_billing");
+const listDiv = document.getElementById("cart_list");
+const billDiv = document.getElementById("billing_summary");
+
+const selectedArea = localStorage.getItem("selectedArea") || "";
+const areaInput = document.getElementById("area");
+if (selectedArea) areaInput.value = selectedArea;
+
+// --- Minimum Order by Area ---
+
+let minOrder = 0;
+let deliveryFee = 30;
+
+if (selectedArea.toLowerCase() === "samayapuram") {
+  minOrder = 100;
+  deliveryFee = 18;
+} else if (selectedArea.toLowerCase() === "irungalur" || selectedArea.toLowerCase() === "irungulam" || selectedArea.toLowerCase() === "irungular") {
+  minOrder = 220;
+  deliveryFee = 32;
+} else if (selectedArea.toLowerCase() === "palur") {
+  minOrder = 250;
+  deliveryFee = 32;
+} else {
+  minOrder = 120;
+  deliveryFee = 32;
+}
+
+// --- Fixed Charges ---
+let platformFee = 4;
+let handlingFee = 9;
+
+let subtotal = 0;
+let totalGST = 0;
+let grandTotal = 0;
+
+// --- Render Cart Items ---
+function renderCart() {
+  const keys = Object.keys(cart);
+  if (keys.length === 0) {
+    listDiv.innerHTML = "<small>Your cart is empty</small>";
+    billDiv.innerHTML = "";
+    cartItemsSec.style.display = "none";
+    cartBillingSec.style.display = "none";
+    return;
+  }
+
+  cartItemsSec.style.display = "block";
+  cartBillingSec.style.display = "block";
+
+  listDiv.innerHTML = "";
+  subtotal = 0;
+  totalGST = 0;
+
+  let displaySummary = "";
+  let orderSummary = "";
+
+  Object.keys(cart).forEach(key => {
+    const product = cart[key];
+    const price = Number(product.price) || 0;
+    const qty = Math.max(0, Math.floor(Number(product.quantity) || 0));
+    const name = String(product.name || "Unnamed Item");
+    const id = String(product.id || key);
+    if (qty <= 0 || price <= 0) return;
+
+    const itemTotal = price * qty;
+    subtotal += itemTotal;
+
+    let gstRate = String(id).startsWith("FD") ? 5 : 3;
+    const gstAmt = (itemTotal * gstRate) / 100;
+    totalGST += gstAmt;
+
+    function truncateLetters(text, limit = 15) {
+      return text.length > limit ? text.slice(0, limit) + "..." : text;
+    }
+
+    const row = document.createElement("div");
+    row.className = "cart-row";
+    row.innerHTML = `
+      <small>${truncateLetters(name, 15)} × ${qty} = ₹${itemTotal}</small>
+      <button class="remove-btn" data-id="${id}">Remove</button>
+    `;
+    listDiv.appendChild(row);
+
+    displaySummary += `${name} × ${qty} = ₹${itemTotal}\n`;
+    orderSummary += `ID:${id} × ${qty} = ₹${itemTotal}\n`;
+  });
+
+
+  grandTotal = subtotal + platformFee + handlingFee + deliveryFee + totalGST;
+
+  // --- Bill with toggle ---
+  billDiv.innerHTML = `
+    <div id="bill_details">
+      <div class="bill-row"><span>Subtotal</span><span>₹${subtotal.toFixed(2)}</span></div>
+      <div class="bill-row"><span>Platform Fee</span><span>₹${platformFee}</span></div>
+      <div class="bill-row"><span>Handling Fee</span><span>₹${handlingFee}</span></div>
+      <div class="bill-row"><span>Delivery Fee</span><span>₹${deliveryFee}</span></div>
+      <div class="bill-row"><span>GST Total</span><span>₹${totalGST.toFixed(2)}</span></div>
+      <hr>
+      <div class="bill-row"><span>Total to Pay</span><strong>₹${grandTotal.toFixed(2)}</strong></div>
+    </div>
+    <div class="bill-row" style="color:#999;margin-top:-5px;font-size:10px"><span>Incl. all taxes & charges</span><span>---------------</span></div>
+
+  `;
+
+  localStorage.setItem("waItems", displaySummary);
+  localStorage.setItem("waIDs", orderSummary); // store ID-only version
+}
+
+// === Remove button ===
+listDiv.addEventListener("click", function(e) {
+  if (!e.target) return;
+  const btn = e.target.closest(".remove-btn");
+  if (!btn) return;
+  const id = btn.getAttribute("data-id");
+  if (!id) return;
+  for (let k in cart) {
+    const p = cart[k];
+    if (String(k) === id || (p && String(p.id) === id)) {
+      delete cart[k];
+      break;
+    }
+  }
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+});
+
+renderCart();
+
+// --- WhatsApp Form Submit ---
+document.getElementById("cartForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("name").value;
+  const mobile = document.getElementById("mobile").value;
+  const address1 = document.getElementById("address1").value;
+  const address2 = document.getElementById("address2").value;
+  const area = document.getElementById("area").value;
+  const waIDs = localStorage.getItem("waIDs") || "";
+
+  const message = 
+`📦 *New Order*  
+👤 Name: ${name}  
+📞 Mobile: ${mobile}  
+🏠 Address 1: ${address1}  
+🏠 Address 2: ${address2}  
+📍 Area: ${area}  
+
+🛒 *Items (Code Only):*  
+${waIDs}
+
+💰 *Subtotal:* ₹${subtotal.toFixed(2)}  
+🚚 *Delivery:* ₹${deliveryFee}  
+💵 *Total (incl. GST):* ₹${grandTotal.toFixed(2)}  
+
+Thank you for ordering with us!`;
+
+  const phone = "916385142914";
+  const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+
+  localStorage.removeItem("cart");
+  setTimeout(() => window.location.href = waUrl, 100);
+});
+</script>
+
+
+</body>
+</html>

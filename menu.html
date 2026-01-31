@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RITNOW</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet"/>
+</head>
+<style>
+header{
+    background: linear-gradient(to bottom, rgb(0, 153, 255), rgb(2, 83, 234));
+    color: rgb(0, 0, 0);
+    position: sticky;
+    top:-60px;
+    z-index: 2;
+}
+#navbar {display: flex;align-items: center;padding: 10px;}
+#navbar p {margin: 0;}
+#brand {text-decoration: none;color: inherit;}
+#social {margin-left: auto;display: flex;gap: 10px;font-size: 20px;}
+#social a {text-decoration: none;}
+#social .youtube {color:rgb(255, 255, 255);}
+#social .instagram {color: rgb(255, 255, 255);}
+#name {font-size: 20px;font-weight: bold;}
+
+#searchbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    padding: 0px;
+    z-index: 2;
+  }
+
+  #searchbar a {
+    margin: 0;
+    border: 1px solid rgba(0, 0, 0, 0.436);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    text-decoration: none;
+    color: inherit;
+    background-color: white;
+    color: #000;
+    margin-bottom: 20px;  }
+
+    #Categories { display: flex; flex-wrap: wrap; justify-content: space-evenly; padding-top:10px; }
+    #Categories p { text-decoration: none; height: 135px; width:110px; }
+    #Categories img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
+    #Categories p { margin: 0; padding: 2px; font-size: 14px; text-align: center; }
+    #Categories a { text-decoration: none; color: inherit; display: block; }
+
+.fssai-tag {
+  font-size: 13px;
+  color: #333;
+  font-family: "Poppins", sans-serif;
+  margin-top: 100px;
+}
+
+.fssai {
+  font-family: "Georgia", serif;
+  font-style: italic;
+  font-weight: bold;
+  color: #1A237E;         
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+.fssai::after {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: orange;
+  position: absolute;
+  bottom: 0;
+  left: 1px;
+  border-radius: 2px;
+}
+
+/* ---------------------- BOTTOM MENU ---------------------- */
+#bottommenu {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  border-top: 2px solid blue; /* Updated UI */
+  z-index: 999;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1); /* Updated UI */
+}
+
+#bottommenu a {
+  padding: 10px;
+  text-align: center;
+  flex: 1;
+  text-decoration: none;
+  color: #333;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.bottom-item i {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
+.bottom-item small {
+  display: block;
+  font-size: 12px;
+  margin-top: -6px;
+}
+</style>
+
+<body>
+<header>
+  <div id="navbar">
+  <p><a href="indexx.html" id="brand"><span id="name">RITNOW</span><sub id=""></sub></a></p>
+  <div id="social"> 
+    <a href="https://www.youtube.com/@ritnow19" class="youtube"><i class="ri-youtube-fill"></i></a>   
+    <a href="https://www.instagram.com/ritnow_19/" class="instagram"><i class="fa-brands fa-instagram"></i></a>
+  </div>
+</div>
+  <div id="searchbar">
+  <a href="search.html" class="search-item"><i class="fa-solid fa-magnifying-glass"></i>🔍 What do you need right now?</a>
+</div>
+</header>
+  <br>
+  <div id="Categories">
+    <p><a href="fresh.html"><img src="VG\download (4).jpg" alt="Food" loading="lazy"><small>Fruits & Veggies</small></a></p>
+    <p><a href="snacks.html"><img src="HM/snacks.jpg" alt="Snacks" loading="lazy"><small>Snacks</small></a></p>
+    <p><a href="stationery.html"><img src="HM/stationery.jpg" alt="Stationery" loading="lazy"><small>Stationery</small></a></p>
+    <p><a href="grocery.html"><img src="VG\g.jpeg" alt="Grocery" loading="lazy"><small>Grocery</small></a></p>
+    <p><a href="beauty.html"><img src="HM/beauty.png" alt="Beauty" loading="lazy"><small>Personal Care</small></a></p>
+    <p><a href="cloths.html"><img src="VG\c.jpeg" alt="Cloths" loading="lazy"><small>Cloths</small></a></p>
+    <p><a href="drinks.html"><img src="VG\b.jpeg" alt="Cloths" loading="lazy"><small>Beverages</small></a></p>
+  </div>
+  <br>
+  <div>
+    <small>Crafted with love from <b style="color: rgb(8, 1, 194);">Ritnow Team </b></small><br>
+    <small class="fssai-tag"><span class="fssai">fssai</span> LIC No: 30250909121416321</small>
+  </div>
+  <br><br><br><br>
+<!-- Bottom Menu -->
+<div id="bottommenu">
+  <a href="indexx.html" class="bottom-item"><i class="ri-home-4-fill"></i><small>Home</small></a>
+  <a href="menu.html" class="bottom-item"><i class="ri-function-ai-line"></i><small>Menu</small></a>
+  <a href="cart.html" class="bottom-item"><i class="ri-shopping-cart-2-fill"></i><small>Cart</small></a>
+</div>
+  <script>
+    const selectedArea = localStorage.getItem("selectedArea") || "Your area";
+    const deliveryTime = localStorage.getItem("deliveryTime") || "";
+
+    // Update the delivery info below the name
+    document.getElementById("delivery-info").innerHTML = ` in ${deliveryTime} mins <br>To ${selectedArea}`;
+
+  </script>
+</body>
+</html>
